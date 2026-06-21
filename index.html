@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prescripts of The Lamp</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Georgia, serif;
+}
+
+body{
+    min-height:100vh;
+    background:linear-gradient(180deg,#0a0a0a,#141414,#1b1b1b);
+    color:#f4e7b5;
+    overflow-x:hidden;
+}
+
+.container{
+    max-width:900px;
+    margin:auto;
+    padding:40px 20px;
+    text-align:center;
+}
+
+h1{
+    font-size:3rem;
+    color:#ffd56b;
+    margin-bottom:10px;
+    text-shadow:0 0 20px rgba(255,213,107,.5);
+}
+
+.subtitle{
+    font-style:italic;
+    opacity:.8;
+    margin-bottom:30px;
+}
+
+.motto{
+    background:rgba(255,213,107,.08);
+    border:1px solid rgba(255,213,107,.25);
+    border-radius:12px;
+    padding:15px;
+    margin-bottom:30px;
+}
+
+button{
+    background:#c79d3c;
+    color:black;
+    border:none;
+    padding:14px 24px;
+    font-size:1rem;
+    font-weight:bold;
+    border-radius:10px;
+    cursor:pointer;
+    transition:.25s;
+}
+
+button:hover{
+    transform:translateY(-2px);
+    box-shadow:0 0 20px rgba(255,213,107,.3);
+}
+
+.prescript{
+    margin-top:30px;
+    background:#f0e2b5;
+    color:#222;
+    border-radius:14px;
+    padding:25px;
+    min-height:160px;
+    display:none;
+    animation:appear .5s ease;
+}
+
+@keyframes appear{
+    from{
+        opacity:0;
+        transform:translateY(20px);
+    }
+    to{
+        opacity:1;
+        transform:translateY(0);
+    }
+}
+
+.rank{
+    color:#ffd56b;
+    font-weight:bold;
+    margin-top:10px;
+}
+
+.completeBtn{
+    margin-top:15px;
+}
+
+.stats{
+    margin-top:30px;
+    display:flex;
+    justify-content:center;
+    gap:20px;
+    flex-wrap:wrap;
+}
+
+.card{
+    background:rgba(255,213,107,.08);
+    padding:15px;
+    border-radius:10px;
+    min-width:180px;
+}
+
+.history{
+    margin-top:40px;
+    text-align:left;
+}
+
+.history h2{
+    margin-bottom:10px;
+}
+
+.historyList{
+    background:rgba(255,255,255,.05);
+    border-radius:10px;
+    padding:15px;
+    max-height:250px;
+    overflow-y:auto;
+}
+
+.historyList li{
+    margin-bottom:8px;
+}
+
+.glow{
+    position:fixed;
+    width:500px;
+    height:500px;
+    background:radial-gradient(circle,rgba(255,200,80,.15),transparent);
+    top:-200px;
+    left:50%;
+    transform:translateX(-50%);
+    pointer-events:none;
+}
+
+.special{
+    color:#c77dff;
+    font-weight:bold;
+}
+</style>
+</head>
+<body>
+
+<div class="glow"></div>
+
+<div class="container">
+
+<h1>Prescripts of The Lamp</h1>
+
+<p class="subtitle">
+A benevolent guide illuminates only the next step.
+</p>
+
+<div class="motto">
+"The path ahead is obscured. The Lamp illuminates only the next step.
+Follow it, and the road shall reveal itself."
+</div>
+
+<button onclick="generatePrescript()">
+Receive Prescript
+</button>
+
+<div class="prescript" id="prescriptCard">
+<h2 id="prescriptTitle">Prescript</h2>
+<br>
+<p id="prescriptText"></p>
+
+<button class="completeBtn" onclick="completePrescript()">
+Fulfilled
+</button>
+</div>
+
+<div class="stats">
+
+<div class="card">
+<h3>Completed</h3>
+<p id="completedCount">0</p>
+</div>
+
+<div class="card">
+<h3>Rank</h3>
+<p id="rankName">Lamp Bearer</p>
+</div>
+
+</div>
+
+<div class="history">
+<h2>Previous Prescripts</h2>
+<ul class="historyList" id="historyList"></ul>
+</div>
+
+</div>
+
+<script>
+
+const prescripts = [
+
+"Within the next hour, offer sincere thanks to another person.",
+
+"Before this day ends, tidy one neglected area around you.",
+
+"Spend ten minutes learning something unfamiliar.",
+
+"Write three things you appreciate about your current life.",
+
+"Share encouragement with someone who may need it.",
+
+"Drink water and care for your body before continuing your duties.",
+
+"Take a short walk and observe your surroundings carefully.",
+
+"Complete one task you have been postponing.",
+
+"Read at least one page of a book.",
+
+"Create something, no matter how small.",
+
+"Offer assistance without expectation of reward.",
+
+"Reflect on a mistake and identify its lesson.",
+
+"Spend fifteen minutes improving a useful skill.",
+
+"Send a kind message to a friend or family member.",
+
+"Take a moment to rest and recover your energy.",
+
+"Write down one goal for the coming week.",
+
+"Smile at the next person you meet.",
+
+"Practice patience during your next inconvenience.",
+
+"Compliment another individual honestly.",
+
+"Forgive yourself for a recent failure."
+];
+
+let completed =
+Number(localStorage.getItem("lampCompleted")) || 0;
+
+document.getElementById("completedCount").textContent =
+completed;
+
+updateRank();
+
+function playPrescriptSound(){
+
+const audio = new (window.AudioContext ||
+window.webkitAudioContext)();
+
+const osc1 = audio.createOscillator();
+const osc2 = audio.createOscillator();
+
+osc1.frequency.value = 900;
+osc2.frequency.value = 1200;
+
+const gain = audio.createGain();
+
+gain.gain.value = 0.05;
+
+osc1.connect(gain);
+osc2.connect(gain);
+gain.connect(audio.destination);
+
+osc1.start();
+osc2.start();
+
+setTimeout(()=>{
+osc1.stop();
+osc2.stop();
+},120);
+}
+
+function generatePrescript(){
+
+playPrescriptSound();
+
+const special =
+Math.random() < 0.08;
+
+const chosen =
+prescripts[Math.floor(Math.random()*prescripts.length)];
+
+document.getElementById("prescriptCard").style.display="block";
+
+document.getElementById("prescriptTitle").innerHTML =
+special ?
+'<span class="special">✦ Special Guidance ✦</span>'
+:
+'Prescript';
+
+document.getElementById("prescriptText").textContent =
+chosen;
+
+const li = document.createElement("li");
+li.textContent = chosen;
+
+document.getElementById("historyList")
+.prepend(li);
+}
+
+function completePrescript(){
+
+completed++;
+
+localStorage.setItem(
+"lampCompleted",
+completed
+);
+
+document.getElementById("completedCount")
+.textContent = completed;
+
+updateRank();
+}
+
+function updateRank(){
+
+let rank = "Lamp Bearer";
+
+if(completed >= 10)
+rank = "Guiding Flame";
+
+if(completed >= 25)
+rank = "Beacon Keeper";
+
+if(completed >= 50)
+rank = "Bringer of Light";
+
+if(completed >= 100)
+rank = "Radiant One";
+
+document.getElementById("rankName")
+.textContent = rank;
+}
+
+</script>
+
+</body>
+</html>
